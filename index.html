@@ -492,7 +492,7 @@ function render(){while(cv.firstChild)cv.removeChild(cv.firstChild);applyView();
   if(selc)el("rect",{x:-6,y:-6,width:sz.w+12,height:sz.h+12,fill:"none",stroke:"#2783DE","stroke-width":1.4,"stroke-dasharray":"4 3"},g);
   if(sel&&sel.t==="comp"&&sel.id===c.id&&c.type==="island")el("rect",{x:sz.w+14,y:sz.h/2-9,width:11,height:18,fill:"#2783DE",stroke:"#fff","stroke-width":1,"data-islres":c.id,cursor:"ew-resize"},g);
   portsOf(c).forEach(function(p){var pg=el("g",{"data-port":c.id+"."+p.id,cursor:"crosshair"},g);el("circle",{cx:p.x,cy:p.y,r:10,fill:"transparent",stroke:"none"},pg);var act=wiring&&wiring===c.id+"."+p.id;var hov=hoverPort&&hoverPort===c.id+"."+p.id;if(hov)el("circle",{cx:p.x,cy:p.y,r:14,fill:"none",stroke:"#00B860","stroke-width":2},pg);if(hov||act){var pt9=T(pg,p.x+17,p.y-11,(window.__plab131?window.__plab131(c,p):String(p.id)),10);pt9.setAttribute("pointer-events","none");pt9.setAttribute("fill","#00875A");pt9.setAttribute("font-weight","700")}el("circle",{cx:p.x,cy:p.y,r:act||hov?4.5:3,fill:act||hov?"#2783DE":(uiMode==="wire"?"#2783DE":"#fff"),stroke:"#111","stroke-width":1.2,"fill-opacity":uiMode==="wire"||act||hov?1:.9},pg)});
-  var lg=el("g",{transform:"translate("+c.x+","+c.y+")"},lay);
+  var lg=el("g",{transform:"translate("+c.x+","+c.y+")","data-lblg":c.id},lay);
   if(c.no)T(lg,-2,-10,String(c.no),11,"start").setAttribute("font-weight","bold");
   if(c.props.rlabel){var rl=T(lg,sz.w/2,-22,c.props.rlabel,11);rl.setAttribute("font-weight","bold");rl.setAttribute("fill","#E4002B")}
   if(c.props.tag){var tg7=T(lg,sz.w+4,-4,c.props.tag,12,"start");tg7.setAttribute("fill","#1B64F0");tg7.setAttribute("font-weight","600")}
@@ -5170,6 +5170,125 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
       try { render(); } catch (e) {}
     });
   }).catch(function (e) { badge("內建資料", "讀不到後端資料（" + e.message + "），使用程式內建"); });
+})();
+</script>
+<script>/* ===== 拖曳加速：拖曳時只重畫動到的元件和管線（大圖拖曳變順）=====
+   拖曳元件（單選、多選）時，不再每一步拆掉整張圖重建：
+   只移動被拖的元件、它的標籤，以及接在它上面的管線；其他管線的避讓等放開滑鼠後整張重畫一次再算。
+   元件少於 FAST_MIN 個、模擬中、拖閥島／連座整組或連座上的閥時，照舊整張重畫。 */
+(function () {
+  "use strict";
+  var FAST_MIN = 40;
+  var NSV = "http://www.w3.org/2000/svg";
+  var stale = false, sess = null;
+  function cvE() { return document.getElementById("cv"); }
+  function lay() { return document.getElementById("drawing"); }
+  function simOn() { try { return !!(window.__sim && window.__sim.S.on); } catch (e) { return false; } }
+  function curDrag() { try { return typeof drag !== "undefined" ? drag : null; } catch (e) { return null; } }
+  function movedIds(d) {
+    if (!d) return null;
+    if (d.kind === "comp") return d.id ? [d.id] : null;
+    if (d.kind === "multi") return d.mo ? Object.keys(d.mo) : null;
+    return null;
+  }
+  function eligible(d, ids) {
+    if (!ids || !ids.length || simOn() || state.comps.length < FAST_MIN) return false;
+    if (d.kind === "comp") {
+      var c = findComp(d.id); if (!c) return false;
+      if (c.type === "island" || (c.props && c.props.station)) return false;
+      var dk = state.docks || [];
+      for (var i = 0; i < dk.length; i++) { if (String(dk[i].a).split(".")[0] === c.id || String(dk[i].b).split(".")[0] === c.id) return false; }
+    }
+    return true;
+  }
+  function compTr(c) {
+    var sz = sizeOf(c); var tr = "translate(" + c.x + "," + c.y + ")";
+    if (c.rot) tr += " rotate(" + c.rot + " " + (sz.w / 2) + " " + (sz.h / 2) + ")";
+    if (c.mir) tr += " translate(" + sz.w + ",0) scale(-1,1)";
+    return tr;
+  }
+  function refId(r) { return String(r || "").split(".")[0]; }
+  /* 第一次快速更新時，記下要動的元素和它們在整張重畫時的位置 */
+  function begin(d, ids) {
+    var L = lay(); if (!L) return null;
+    var set = {}; ids.forEach(function (id) { set[id] = 1; });
+    var S = { d: d, ids: ids, set: set, comps: {}, wires: [], extra: [] };
+    ids.forEach(function (id) {
+      var c = findComp(id); if (!c) return;
+      S.comps[id] = { c: c, x0: c.x, y0: c.y, g: L.querySelector('[data-comp="' + id + '"]'), lg: L.querySelector('[data-lblg="' + id + '"]') };
+    });
+    /* 其他屬於這些元件、直接掛在圖層上的標記（迴紋針、重疊提示…）：整組平移 */
+    [].forEach.call(L.children, function (e) {
+      if (e.hasAttribute("data-comp") || e.hasAttribute("data-lblg") || e.hasAttribute("data-wire")) return;
+      for (var i = 0; i < e.attributes.length; i++) {
+        var v = e.attributes[i].value; if (!v || v.length > 80) continue;
+        var k = refId(v.split(":")[0]);
+        if (set[k] && S.comps[k]) { S.extra.push({ e: e, k: k, tr: e.getAttribute("transform") || "" }); break; }
+      }
+    });
+    var mw = (d.kind === "multi" && d.mw) ? d.mw : {};
+    state.wires.forEach(function (w) {
+      if (set[refId(w.from)] || set[refId(w.to)] || mw[w.id]) {
+        var g = L.querySelector('[data-wire="' + w.id + '"]');
+        if (g) S.wires.push({ w: w, g: g });
+      }
+    });
+    S.guide = document.createElementNS(NSV, "g"); S.guide.setAttribute("pointer-events", "none"); L.appendChild(S.guide);
+    return S;
+  }
+  function line(g, a) { var e = document.createElementNS(NSV, "line"); for (var k in a) e.setAttribute(k, a[k]); g.appendChild(e); }
+  function fast(S) {
+    Object.keys(S.comps).forEach(function (id) {
+      var o = S.comps[id], c = o.c;
+      if (o.g) o.g.setAttribute("transform", compTr(c));
+      if (o.lg) o.lg.setAttribute("transform", "translate(" + c.x + "," + c.y + ")");
+    });
+    S.extra.forEach(function (x) { var o = S.comps[x.k]; var dx = o.c.x - o.x0, dy = o.c.y - o.y0; x.e.setAttribute("transform", "translate(" + dx + "," + dy + ")" + (x.tr ? " " + x.tr : "")); });
+    S.wires.forEach(function (it) {
+      var w = it.w, pts;
+      try { pts = window.wirePts(w); } catch (e) { pts = null; }
+      if (!pts || pts.length < 2) return;
+      w._pts = pts;
+      var dd = wirePath(w, []);
+      var ps = it.g.querySelectorAll("path");
+      if (ps[0]) ps[0].setAttribute("d", dd);
+      if (ps[1]) ps[1].setAttribute("d", dd);
+      for (var i = 2; i < ps.length; i++) ps[i].setAttribute("display", "none");
+      [].forEach.call(it.g.querySelectorAll("[data-wv],[data-wend]"), function (h) { h.setAttribute("display", "none"); });
+      var t = it.g.querySelector("[data-wlab]");
+      if (t) {
+        var im = Math.max(1, Math.floor(pts.length / 2)), a = pts[im - 1], b = pts[im];
+        var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, vtc = Math.abs(a[0] - b[0]) < 1;
+        t.setAttribute("x", vtc ? mx + 5 : mx); t.setAttribute("y", vtc ? my + 5 : my - 5); t.setAttribute("text-anchor", vtc ? "start" : "middle");
+      }
+    });
+    /* 對齊參考線（和整張重畫時一樣的樣式） */
+    while (S.guide.firstChild) S.guide.removeChild(S.guide.firstChild);
+    var ag = null; try { ag = typeof alignGuide !== "undefined" ? alignGuide : null; } catch (e) {}
+    if (ag && S.d.kind === "comp") {
+      var st = { stroke: "#E91E63", "stroke-width": 1.2, "stroke-dasharray": "5 4", "pointer-events": "none" };
+      if (ag.gy) line(S.guide, Object.assign({ x1: ag.gy.x1, y1: ag.gy.y, x2: ag.gy.x2, y2: ag.gy.y }, st));
+      if (ag.gx) line(S.guide, Object.assign({ x1: ag.gx.x, y1: ag.gx.y1, x2: ag.gx.x, y2: ag.gx.y2 }, st));
+    }
+  }
+  var _render = window.render;
+  window.render = function () {
+    var d = curDrag(), ids = movedIds(d);
+    if (d && ids && eligible(d, ids)) {
+      if (!sess || sess.d !== d) sess = begin(d, ids);
+      if (sess) {
+        try { fast(sess); stale = true; return; } catch (e) { console.warn(e); sess = null; }
+      }
+    }
+    sess = null; stale = false;
+    return _render.apply(this, arguments);
+  };
+  /* 放開滑鼠後：等其他處理（吸附、插入管線、避免重疊）做完，再整張重畫一次 */
+  function settle() { setTimeout(function () { if (stale && !(curDrag() && movedIds(curDrag()))) { try { window.render(); } catch (e) { console.warn(e); } } }, 0); }
+  window.addEventListener("pointerup", settle);
+  window.addEventListener("pointercancel", settle);
+  window.addEventListener("blur", settle);
+  window.__fast163 = { min: function (n) { if (n != null) FAST_MIN = n; return FAST_MIN; }, stale: function () { return stale; } };
 })();
 </script>
 </body>
