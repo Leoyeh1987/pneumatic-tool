@@ -23,7 +23,7 @@ const args = process.argv.slice(2), ONLY = args.includes("--previews-only"), ALL
   } else {
     const r = await p.evaluate(() => {
       const L = window.__lib138.data;
-      const mods = { cats: L.cats, mods: L.mods.map((m, i) => Object.assign({ status: "啟用", sort: (i + 1) * 10 }, m)) };
+      const mods = { cats: L.cats, guide: L.guide || [], mods: L.mods.map((m, i) => Object.assign({ status: "啟用", sort: (i + 1) * 10 }, m)) };
       const syms = Object.keys(SYM).map((k, i) => {
         const d = SYM[k], fake = { type: k, props: { stations: 3 }, mir: 0, rot: 0, x: 0, y: 0 };
         let sz = { w: d.w, h: d.h }, ports = [];

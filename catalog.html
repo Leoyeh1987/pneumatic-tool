@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>氣壓迴路模組庫</title>
+<style>
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: a parts-catalogue for circuits. Filter bar on top, a dense grid of drawing cards, one sheet opens over the grid. */
+:root{--bg:#eef0f2;--paper:#fff;--fg:#1d2329;--mut:#59636e;--line:#d3d8dd;--acc:#7b1fa2;--tint:#f3e9f7;--ok:#1b7f4b;--warn:#a05a00;--sheet:#fff;--body:"PingFang TC","Microsoft JhengHei",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181c;--paper:#1d2329;--fg:#e8ebee;--mut:#a3adb7;--line:#343c44;--acc:#d29be6;--tint:#2d2233;--ok:#6fcf97;--warn:#f0b35a;--sheet:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181c;--paper:#1d2329;--fg:#e8ebee;--mut:#a3adb7;--line:#343c44;--acc:#d29be6;--tint:#2d2233;--ok:#6fcf97;--warn:#f0b35a;--sheet:#fff;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.65 var(--body);padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:1240px;margin:auto;display:grid;gap:20px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 6px}
+.lead{margin:0;color:var(--mut);max-width:46em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:5px 11px;cursor:pointer}
+.chip b{font:600 12px var(--mono);color:var(--mut);margin-left:6px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--paper)}.chip[aria-pressed=true] b{color:var(--paper)}
+#q{font:inherit;padding:7px 10px;border:1px solid var(--line);background:var(--paper);color:var(--fg);min-width:0;flex:1 1 220px;max-width:360px}
+button:focus-visible,a:focus-visible,#q:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.card:hover{border-color:var(--acc)}
+.thumb{background:var(--sheet);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding:6px}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.ct{padding:9px 11px 11px;display:grid;gap:2px}
+.id{font:600 13px var(--mono);color:var(--acc)}
+.nm{font-weight:700;line-height:1.4}.us{font-size:13px;color:var(--mut);line-height:1.5}
+.none{color:var(--mut);padding:24px 0}
+details.rules{background:var(--paper);border:1px solid var(--line);padding:10px 14px}
+details.rules summary{cursor:pointer;font-weight:700}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+tr:first-child td,tr:first-child th{border-top:0}
+th{color:var(--mut);font-weight:500;white-space:nowrap}
+td a,.mods a{font:600 13px var(--mono);color:var(--acc);margin-right:10px}
+#ov{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{max-width:1240px;margin:auto;background:var(--paper);border:1px solid var(--line)}
+.sh{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh .id{font-size:24px;line-height:1.3}.sh h2{margin:0;font-size:21px;line-height:1.35}.sh p{margin:2px 0 0;color:var(--mut)}
+.sh .x{margin-left:auto;font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.fig{background:var(--sheet);border-right:1px solid var(--line);padding:14px;overflow-x:auto;min-width:0}
+.fig img{display:block;max-width:100%;height:auto;margin:auto}
+.fig.wide img{max-width:none;width:max(100%,1100px)}
+.info{padding:4px 18px 18px;min-width:0}
+h3{font-size:13px;margin:16px 0 5px;color:var(--acc);letter-spacing:.04em}
+.info p{margin:0}
+.st{font-size:13px}.st.pass{color:var(--ok)}.st.part,.st.none{color:var(--warn)}
+.parts{font-size:13px;color:var(--mut)}
+.fn{font:500 12px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.fine{font-size:13px;color:var(--mut);margin:0;max-width:60em}
+@media(max-width:860px){.body{grid-template-columns:minmax(0,1fr)}.fig{border-right:0;border-bottom:1px solid var(--line)}}
+.top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.top a{color:var(--acc);font-size:14px}
+</style></head><body>
+<!-- 模組目錄頁：和繪圖工具共用 data/modules.json（Notion 同步）與 data/preview/mod/*.svg 預覽圖 -->
+<div class="w">
+<div><div class="top"><h1>氣壓迴路模組庫</h1><a href="./">回到繪圖工具</a></div><p class="lead" id="lead">載入中…</p></div>
+<details class="rules" id="rules" hidden><summary>怎麼選模組</summary><div class="tw"><table id="guide"></table></div></details>
+<div class="bar" id="chips"></div>
+<div class="bar"><input id="q" type="search" placeholder="搜尋：防落下、省氣、斷電保持…" aria-label="搜尋模組"><span id="cnt" class="us"></span></div>
+<div class="grid" id="grid"></div>
+<p class="fine" id="fine"></p>
+</div>
+<div id="ov" hidden></div>
+<script>
+(function(){
+"use strict";
+const SIM={pass:'各閥位與斷氣狀態已用工具的動作模擬驗證',part:'部分狀態模擬器無法判斷，其餘已驗證',none:'只做迴路檢查，沒有做動作模擬'};
+const FL=['斷電','斷氣','復氣'];
+const ID=/^[A-Za-z]{1,3}\d{1,3}[A-Za-z0-9_-]{0,8}$/;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let D={cats:{},guide:[],mods:[]},by={},cat='',q='';
+function chips(){const n={};D.mods.forEach(m=>n[m.cat]=(n[m.cat]||0)+1);
+ $('chips').innerHTML=`<button class="chip" data-c="" aria-pressed="${cat===''}">全部<b>${D.mods.length}</b></button>`+Object.keys(D.cats).filter(c=>n[c]).map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(D.cats[c])}<b>${n[c]}</b></button>`).join('');}
+function list(){return D.mods.filter(m=>(!cat||m.cat===cat)&&(!q||[m.id,m.name,m.use,m.sel,m.warn,(m.keys||[]).join(' ')].join(' ').toLowerCase().includes(q)))}
+function grid(){const L=list();$('cnt').textContent=L.length+' 張';
+ $('grid').innerHTML=L.length?L.map(m=>`<button class="card" data-id="${esc(m.id)}"><span class="thumb"><img loading="lazy" src="data/preview/mod/${esc(m.id)}.svg" alt=""></span><span class="ct"><span class="id">${esc(m.id)}</span><span class="nm">${esc(m.name)}</span><span class="us">${esc(m.use)}</span></span></button>`).join(''):'<p class="none">找不到符合的模組，換個關鍵字試試。</p>';}
+function guide(){const rows=(D.guide||[]).map(r=>[r[0],(r[1]||[]).filter(id=>by[id])]).filter(r=>r[1].length);
+ $('rules').hidden=!rows.length;
+ $('guide').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1].map(id=>`<a href="#${esc(id)}">${esc(id)}</a>`).join('')}</td></tr>`).join('');}
+function open_(id){const m=by[id];if(!m)return;const ov=$('ov');const S=m.states||[];
+ const ports=S.length?S[0].ports.map(p=>p[0]):[];
+ const st=S.length?`<h3>狀態表</h3><div class="tw"><table><tr><th>狀態</th>${ports.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${S.map(s=>`<tr><td>${esc(s.state)}</td>${s.ports.map(p=>`<td>${esc(p[1])}${s.checked===false?'＊':''}</td>`).join('')}</tr>`).join('')}</table></div>${S.some(s=>s.checked===false)?'<p class="us">＊這個狀態模擬器無法判斷，數值僅供參考。</p>':''}`:'';
+ const fail=(m.fail||[]).length===3?`<h3>失效時會怎樣</h3><table>${m.fail.map((f,i)=>`<tr><th>${FL[i]}</th><td>${esc(f)}</td></tr>`).join('')}</table>`:'';
+ const mods=(m.modules||[]).length?`<h3>組成模組</h3><p class="mods">${m.modules.map(x=>`<a href="#${esc(x[0])}">${esc(x[0])}</a>${esc(x[1])}　`).join('')}</p>`:'';
+ const sim=SIM[m.sim]?`<h3>驗證</h3><p class="st ${m.sim}">${SIM[m.sim]}</p>`:'';
+ ov.innerHTML=`<div class="sheet"><div class="sh"><span class="id">${esc(m.id)}</span><div><h2>${esc(m.name)}</h2><p>${esc(m.use)}</p></div><button class="x" id="cl">關閉</button></div>
+ <div class="body"><div class="fig${m.cat==='M'?' wide':''}"><img src="data/preview/mod/${esc(m.id)}.svg" alt="${esc(m.name)} 氣壓迴路圖"></div><div class="info">
+ ${m.sel?`<h3>什麼時候用</h3><p>${esc(m.sel)}</p>`:''}${m.warn?`<h3>注意</h3><p>${esc(m.warn)}</p>`:''}${mods}${fail}${st}${sim}
+ <h3>元件</h3><p class="parts">${Object.entries(m.parts||{}).map(([k,v])=>esc(k)+(v>1?' ×'+esc(v):'')).join('、')}</p>
+ <h3>使用</h3><p class="parts">在繪圖工具左側「模組庫」搜尋 ${esc(m.id)}，按「插入」或「開成新圖」。</p>
+ </div></div></div>`;
+ ov.hidden=false;ov.scrollTop=0;document.body.style.overflow='hidden';$('cl').focus();}
+function close_(){$('ov').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+function route(){const id=decodeURIComponent(location.hash.slice(1));if(by[id])open_(id);else if(!$('ov').hidden)close_()}
+function start(d){
+ D={cats:d.cats||{},guide:Array.isArray(d.guide)?d.guide:[],mods:(d.mods||[]).filter(m=>m&&ID.test(m.id)&&(!m.status||m.status==='啟用')&&(d.cats||{})[m.cat])};
+ by={};D.mods.forEach(m=>by[m.id]=m);
+ const nM=D.mods.filter(m=>m.cat==='M').length,nP=D.mods.filter(m=>m.sim==='pass').length;
+ $('lead').textContent=`${D.mods.length-nM} 個迴路模組和 ${nM} 個整機範本。挑出設備需要的動作模組組成整機圖；也可以直接點開每張圖來學。`;
+ $('fine').textContent=`圖面由氣壓迴路圖工具繪製，${nP} 個模組的各閥位與斷氣狀態用工具的動作模擬驗證過。這些是原理圖，沒有選型，也沒有上機驗證。`;
+ guide();chips();grid();route();}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;chips();grid()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();grid()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)location.hash=b.dataset.id});
+$('ov').addEventListener('click',e=>{if(e.target.id==='cl'||e.target.id==='ov')close_()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)close_()});
+addEventListener('hashchange',route);
+fetch('data/modules.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(start)
+ .catch(()=>{$('lead').textContent='讀不到 data/modules.json。請從網站開啟這一頁（本機直接開檔時瀏覽器不允許讀取資料檔）。'});
+})();
+</script>
+</body></html>

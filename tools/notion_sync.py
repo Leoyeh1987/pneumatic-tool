@@ -401,7 +401,7 @@ def cmd_pull():
         fp = os.path.join(DATA, "preview", "mod", mid + ".svg")
         if os.path.exists(fp):
             os.remove(fp)
-    ch = save("modules.json", {"cats": cats, "mods": out})
+    ch = save("modules.json", {"cats": cats, "guide": base.get("guide") or [], "mods": out})
 
     srows = query_all(db("symbols"))
     syms = []
