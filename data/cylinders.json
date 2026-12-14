@@ -1,0 +1,636 @@
+{
+ "series": [
+  {
+   "prefix": "CJ2",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "CJ2B16-60",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CM2",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "CM2B25-100",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CG1",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "CG1BN20-100",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MB",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "MBB40-100",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MBB",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CP96",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "CP96SDB32-100",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C96",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CA2",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C85",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C95",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CJ1",
+   "brand": "SMC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQ2",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "CDQ2B32-50DZ",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQS",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQP",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQU",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CU",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C55",
+   "brand": "SMC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MGP",
+   "brand": "SMC",
+   "type": "導桿",
+   "example": "MGPM16-50",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MGQ",
+   "brand": "SMC",
+   "type": "導桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CXS",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CXSM",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "CXSM10-20",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CXSJ",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MXS",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MXQ",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "MXQ12-20",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CXW",
+   "brand": "SMC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CG1W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQ2W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CM2W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CJ2W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CQSW",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C85W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C95W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "C96W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "CA2W",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MBW",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MBBW",
+   "brand": "SMC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DSBC",
+   "brand": "Festo",
+   "type": "標準",
+   "example": "DSBC-32-100-PPVA",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DSNU",
+   "brand": "Festo",
+   "type": "標準",
+   "example": "DSNU-20-50-PPV-A",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DNC",
+   "brand": "Festo",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DSN",
+   "brand": "Festo",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ADN",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "ADN-25-40-A-P-A",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "AEN",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ADVC",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "AEVC",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ADVU",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "AEVU",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ADNGF",
+   "brand": "Festo",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DPZ",
+   "brand": "Festo",
+   "type": "雙軸",
+   "example": "DPZ-16-20",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DPDM",
+   "brand": "Festo",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "DPZJ",
+   "brand": "Festo",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MAL",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "MAL20X100",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MA",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SC",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "SC63X100S",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SU",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SI",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SCJ",
+   "brand": "AirTAC",
+   "type": "標準",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ACQ",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "ACQ32X50",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ACQJ",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SDA",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SDAJ",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ACP",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MK",
+   "brand": "AirTAC",
+   "type": "薄型",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "TN",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "TN16X20S",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "TR",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "TDA",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "HLS",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "HLS12X30S",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "HLH",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "HLQ",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "STM",
+   "brand": "AirTAC",
+   "type": "雙軸",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SCD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SDAD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MALD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "MAD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "ACQD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SAID",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SID",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SUD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "SCJD",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  },
+  {
+   "prefix": "TND",
+   "brand": "AirTAC",
+   "type": "雙出桿",
+   "example": "",
+   "note": "",
+   "status": "啟用"
+  }
+ ]
+}

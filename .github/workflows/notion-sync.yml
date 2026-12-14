@@ -1,0 +1,54 @@
+name: Notion 後端同步
+
+on:
+  schedule:
+    - cron: "0 18 * * *"   # 每天台灣時間 02:00
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check＝確認連線；seed＝把內建資料補進 Notion；pull＝Notion → 網站"
+        type: choice
+        options: [pull, check, seed]
+        default: pull
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 同步
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python3 tools/notion_sync.py "${{ inputs.mode || 'pull' }}"
+
+      - name: 補畫預覽圖
+        if: ${{ (inputs.mode || 'pull') == 'pull' }}
+        env:
+          PW_CHANNEL: chrome
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1
+          node tools/export_builtin.js --previews-only
+
+      - name: 提交變更
+        if: ${{ (inputs.mode || 'pull') == 'pull' }}
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git -c user.name="notion-sync[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Notion 同步：$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          git push
