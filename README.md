@@ -92,3 +92,8 @@
 4. Actions →「Notion 後端同步」→ Run workflow：先選 check 確認連線，再選 seed 把內建資料補進 Notion（只補缺的，不覆蓋），最後選 pull。
 
 程式：tools/notion_sync.py（同步）、tools/export_builtin.js（匯出內建資料與預覽圖）、tools/notion_config.json（資料庫 id）。
+
+模組目錄頁
+
+catalog.html（網址：https://leoyeh1987.github.io/pneumatic-tool/catalog.html）是整個模組庫的目錄：分類、搜尋、大圖、狀態表、失效時會怎樣、驗證狀態，最上面有「怎麼選模組」對照表（需求 → 建議模組）。資料和繪圖工具共用 data/modules.json 與 data/preview/mod/ 的預覽圖，Notion 同步後兩邊一起更新。繪圖工具左側「模組庫」也有同一張「怎麼選模組」表，模組說明多了「驗證」一欄（有沒有用動作模擬驗證過）。
+「怎麼選模組」表目前放在程式內建資料與 data/modules.json 的 guide 欄位，Notion 同步時會保留，不在 Notion 裡維護。Notion 改了某個模組的圖面後，那個模組的驗證狀態會自動變回「只做迴路檢查」。
