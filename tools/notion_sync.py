@@ -214,7 +214,7 @@ def sanitize_svg(t):
 
 # ---------------------------------------------------------------- 各資料庫
 def db(name):
-    return CFG["databases"][name]
+    return CFG["databases"].get(name, "")
 
 
 def cat_label(cats, k):
@@ -344,6 +344,17 @@ def cmd_seed():
                                     "children": md_blocks(e["body"])})
             n += 1
         print("開發紀錄：新增 %d，已存在 %d" % (n, len(have)))
+    if db("guide"):
+        have = existing(db("guide"), "需求")
+        n = 0
+        for i, (need, ids) in enumerate(mods.get("guide") or []):
+            if need in have:
+                continue
+            call("POST", "/pages", {"parent": {"database_id": db("guide")},
+                                    "properties": {"需求": title(need), "建議模組": rt("、".join(ids)),
+                                                   "排序": {"number": (i + 1) * 10}, "狀態": sel("啟用")}})
+            n += 1
+        print("怎麼選模組：新增 %d，已存在 %d" % (n, len(have)))
 
 
 def cmd_pull():
@@ -401,7 +412,24 @@ def cmd_pull():
         fp = os.path.join(DATA, "preview", "mod", mid + ".svg")
         if os.path.exists(fp):
             os.remove(fp)
-    ch = save("modules.json", {"cats": cats, "guide": base.get("guide") or [], "mods": out})
+    guide = base.get("guide") or []
+    if db("guide"):
+        ids = {m["id"] for m in out}
+        g = []
+        for page in query_all(db("guide")):
+            p = props_of(page)
+            need = (p.get("需求") or "").strip()
+            if not need or (p.get("狀態") or "啟用") != "啟用" or BAD.search(need):
+                continue
+            picks = [x for x in split_keys(p.get("建議模組")) if x in ids]
+            bad = [x for x in split_keys(p.get("建議模組")) if x not in ids]
+            if bad:
+                warn.append("怎麼選模組「%s」：找不到模組 %s" % (need, "、".join(bad)))
+            if picks:
+                g.append((p.get("排序") if p.get("排序") is not None else 99999, need, picks))
+        if g:
+            guide = [[need, picks] for _, need, picks in sorted(g, key=lambda r: r[0])]
+    ch = save("modules.json", {"cats": cats, "guide": guide, "mods": out})
 
     srows = query_all(db("symbols"))
     syms = []
