@@ -383,6 +383,7 @@ var SYM={
 var VALVE_TYPES=["v52s","v52d","v53c","v53o","v53e","v32s","v22","v32so","v52p","v32p","v22no","v52pd","v53pc","v22p"];
 var DS={v22no:"2/2 常開 電磁閥 NO",v22p:"2/2 氣控 pilot",v52pd:"5/2 雙氣控 記憶型 pilot",v53pc:"5/3 中封 雙氣控",hand53:"手動 5/3 中封 手扳閥",push52:"按鈕閥 5/2 機械閥",vac_mod:"真空模組 真空產生器＋供給閥＋破壞閥",vac_pump:"真空泵 真空源",pad_bel:"風琴吸盤 多段吸盤",vac_gauge:"真空錶 壓力錶",cyl_thin:"薄型氣缸",cyl_pen:"筆型氣缸 迷你氣缸",cyl_cush:"可調緩衝氣缸",cyl_stop:"止動氣缸 阻擋氣缸",gripper_a:"角度夾爪 支點開閉",air_source:"壓縮空氣供給源",frl:"過濾+調壓+潤滑",frl_e:"緩啟動+洩壓+壓力開關",fr2:"過濾+調壓 二點組合",energy:"自訂能源模組",blowoff:"氣吹 吹氣 噴嘴 噴氣 air blow nozzle",blank:"空白自訂元件",regline:"管路用調壓閥",flowmid:"中間調速閥／節流閥",dispv:"點膠閥",ptank:"壓力桶／加壓膠桶",syr:"膠筒",filter:"空氣過濾器",regulator:"調壓閥附壓力錶",lubricator:"潤滑器",gauge:"壓力錶",hand32:"手動殘壓釋放 3/2",island:"1/3/5 三母線；端點與線上任意點可接",v52s:"5/2 單線圈電磁閥",v52d:"5/2 雙線圈電磁閥",v53c:"5/3 中位封閉",v53o:"5/3 中位供氣",v53e:"5/3 中位排氣",v32s:"3/2 單線圈電磁閥",v22:"2/2 開關閥",check:"止回閥",shuttle:"梭動閥 OR",twop:"雙壓閥 AND",qexh:"快速排氣閥",flowin:"進氣節流",flowout:"排氣節流",silencer:"消音器",cyl_double:"雙動氣缸",cyl_single:"單動氣缸",gripper:"平行開閉夾爪",rodless:"無桿氣缸",rotary:"旋轉氣缸",vac_gen:"真空產生器",pad:"真空吸盤",vac_filter:"真空過濾器",vac_sw:"真空壓力開關",fitting:"直通快插接頭",reed:"磁性開關",note:"任意拉動；字級/顏色可調",booster:"增壓閥 增壓比×2",shock:"油壓緩衝器",psw_e:"數位壓力開關",flowsw:"數位流量開關",tee:"T型三通接頭",ytee:"Y型接頭",cross:"十字四通接頭",plug:"塞頭",hexplug:"六角螺塞",hexscrew:"內六角螺絲 SUS304",mech32:"滾輪機械閥 3/2",foot32:"腳踏閥 3/2",tank:"儲氣罐",dryer:"冷凍式乾燥機",aff:"主管路過濾器",afm:"微霧分離器",drain:"自動排水器",itv:"電氣比例閥"};
 Object.keys(DS).forEach(function(k){if(SYM[k])SYM[k].ds=DS[k]});
+function isSrcT(t){return t==="air_source"||t==="compressor"}/* v1.6.5：空氣壓縮機也算氣源 */
 function sizeOf(c){var d=SYM[c.type];return d.size?d.size(c):{w:d.w,h:d.h}}
 function portsOf(c){return SYM[c.type].ports(c)}
 function portWorld(c,p){var d=sizeOf(c),px=p.x,py=p.y;if(c.mir)px=d.w-px;var cx=d.w/2,cy=d.h/2,a=(c.rot||0)*Math.PI/180,dx=px-cx,dy=py-cy;return{x:c.x+cx+dx*Math.cos(a)-dy*Math.sin(a),y:c.y+cy+dx*Math.sin(a)+dy*Math.cos(a)}}
@@ -837,7 +838,7 @@ function refreshAgg(){var cols=aggCols();var AD=aggData();var ea=function(t){ret
 q("b-csv").addEventListener("click",function(){var rows=bomRows();var lines=["編號,元件,品牌,型號,數量,標籤,站位"];rows.forEach(function(r){lines.push([r.no,r.nm,r.brand,r.model,r.qty,r.tag,r.station].map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(","))});deliverFile((state.meta.name||"BOM")+"_BOM.csv","\uFEFF"+lines.join("\r\n"),"text/csv")});
 q("b-csv-agg").addEventListener("click",function(){var cols=aggCols();var lines=[cols.join(",")];aggData().forEach(function(r){lines.push(cols.map(function(k){return aggVal(r,k)}).map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(","))});deliverFile((state.meta.name||"BOM")+"_彙總.csv","\uFEFF"+lines.join("\r\n"),"text/csv")});
 /* ================= air ================= */
-var ACT={cyl_thin:"薄型氣缸",cyl_pen:"筆型氣缸",cyl_cush:"可調緩衝氣缸",cyl_stop:"止動氣缸",gripper_a:"角度夾爪",cyl_double:"雙動氣缸",cyl_single:"單動氣缸",rodless:"無桿缸",gripper:"氣動夾爪",rotary:"旋轉缸",cyl_dblrod:"雙桿氣缸",cyl_guide:"導桿氣缸",cyl_slide:"滑台氣缸",cyl_spe:"單動氣缸（彈簧伸出）",gripper3:"三爪夾爪",bellows:"氣囊氣缸"};
+var ACT={cyl_tandem:"串聯氣缸",cyl_lock:"附鎖氣缸",cyl_thin:"薄型氣缸",cyl_pen:"筆型氣缸",cyl_cush:"可調緩衝氣缸",cyl_stop:"止動氣缸",gripper_a:"角度夾爪",cyl_double:"雙動氣缸",cyl_single:"單動氣缸",rodless:"無桿缸",gripper:"氣動夾爪",rotary:"旋轉缸",cyl_dblrod:"雙桿氣缸",cyl_guide:"導桿氣缸",cyl_slide:"滑台氣缸",cyl_spe:"單動氣缸（彈簧伸出）",gripper3:"三爪夾爪",bellows:"氣囊氣缸"};
 function refreshAir(){var w=q("airwrap");var acts=state.comps.filter(function(c){return ACT[c.type]});if(!acts.length){w.innerHTML='<div class="note">圖面尚無氣缸／夾爪，請先於「繪圖」加入致動器。</div>';q("airsum").innerHTML="";return}
 var h='<table class="t"><tr><th>編號</th><th>元件</th><th>缸徑 mm</th><th>桿徑 mm</th><th>行程 mm</th><th>次/分</th><th>Nl/min</th></tr>';
 acts.forEach(function(c){var cc=c.props.calc||(c.props.calc={bore:20,rod:8,stroke:100,cpm:10,_d:1});h+='<tr data-air="'+c.id+'"><td>'+(c.no||'—')+'</td><td>'+ACT[c.type]+(c.props.model?"｜"+escH(c.props.model):"")+'</td>'+["bore","rod","stroke","cpm"].map(function(k){return '<td><input type="number" data-k="'+k+'" value="'+cc[k]+'" min="0" style="width:80px"></td>'}).join("")+'<td class="qv">—</td></tr>'});
@@ -880,21 +881,22 @@ window.SIMP=SIM.pos;
 var NS2="http://www.w3.org/2000/svg";
 function E(t,a,p){var e=document.createElementNS(NS2,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function $(id){return document.getElementById(id)}
-var PASS={qcoup:1,frl:1,frl_e:1,fr2:1,energy:1,regline:1,filter:1,regulator:1,lubricator:1,fitting:1,tank:1,dryer:1,aff:1,afm:1,itv:1,booster:1,flowsw:1,vac_filter:1,flowmid:1,flowin:1,flowout:1};
+var PASS={aftercool:1,dryer_ad:1,orifice:1,rjoint:1,fmeter:1,aoconv:1,qcoup:1,frl:1,frl_e:1,fr2:1,energy:1,regline:1,filter:1,regulator:1,lubricator:1,fitting:1,tank:1,dryer:1,aff:1,afm:1,itv:1,booster:1,flowsw:1,vac_filter:1,flowmid:1,flowin:1,flowout:1};
 var ALLC={tee:1,ytee:1,cross:1,fit_s:1,fit_l:1};
-var V2={v22no:1,v22p:1,v52pd:1,push52:1,v52s:1,v52d:1,v32s:1,v22:1,hand32:1,mech32:1,foot32:1,v32so:1,v52p:1,v32p:1,hand52:1,push32:1,residual:1,ballv:1};
-var PIL={v52p:"14",v32p:"12",pcheck:"X",v22p:"12"};
-var PIL2={v52pd:1,v53pc:1};
-var V3={v53pc:1,hand53:1,v53c:1,v53o:1,v53e:1};
-var ELEC={v22no:"s",vac_mod:"3",v32so:"s",v52s:"s",v32s:"s",v22:"s",v52d:"d",v53c:"3",v53o:"3",v53e:"3"};
-var MAN={hand53:1,push52:1,hand32:1,mech32:1,foot32:1,hand52:1,push32:1,residual:1,ballv:1};
-var ACTS={pad:9,pad_bel:9,cyl_thin:2,cyl_pen:2,cyl_cush:2,cyl_stop:3,gripper_a:2,cyl_double:2,rodless:2,gripper:2,rotary:2,cyl_single:1,cyl_dblrod:2,cyl_guide:2,cyl_slide:2,gripper3:2,cyl_spe:3,bellows:1};
+var V2={v32d:1,v32po:1,mech52:1,mech32i:1,softst:1,delayv:1,seqv:1,v22no:1,v22p:1,v52pd:1,push52:1,v52s:1,v52d:1,v32s:1,v22:1,hand32:1,mech32:1,foot32:1,v32so:1,v52p:1,v32p:1,hand52:1,push32:1,residual:1,ballv:1};
+var PIL={v32po:"10",delayv:"12",seqv:"1",v52p:"14",v32p:"12",pcheck:"X",v22p:"12"};
+var PIL2={v52pd:1,v53pc:1,v53pe:1,v53po:1};
+var V3={v53pe:1,v53po:1,v53pc:1,hand53:1,v53c:1,v53o:1,v53e:1};
+var ELEC={v32d:"d",softst:"s",v22no:"s",vac_mod:"3",v32so:"s",v52s:"s",v32s:"s",v22:"s",v52d:"d",v53c:"3",v53o:"3",v53e:"3"};
+var MAN={mech52:1,mech32i:1,hand53:1,push52:1,hand32:1,mech32:1,foot32:1,hand52:1,push32:1,residual:1,ballv:1};
+var ACTS={cyl_tandem:2,cyl_lock:2,pad:9,pad_bel:9,cyl_thin:2,cyl_pen:2,cyl_cush:2,cyl_stop:3,gripper_a:2,cyl_double:2,rodless:2,gripper:2,rotary:2,cyl_single:1,cyl_dblrod:2,cyl_guide:2,cyl_slide:2,gripper3:2,cyl_spe:3,bellows:1};
 function isValve(t){return !!(V2[t]||V3[t])}
 function ctrlable(c){return !!(ELEC[c.type]||MAN[c.type])}
 function vstate(c){var t=c.type,k=ELEC[t],id=c.id;
  if(SIM.force&&SIM.force[id]!=null)return SIM.force[id];
- if(PIL2[t]){var p14=!!SIM.pilot[id+":14"],p12=!!SIM.pilot[id+":12"];if(t==="v53pc"){if(p14&&!p12)return"a";if(p12&&!p14)return"b";return"m"}if(p14&&!p12)SIM.vs[id]="a";else if(p12&&!p14)SIM.vs[id]="b";return SIM.vs[id]||"b"}
+ if(PIL2[t]){var p14=!!SIM.pilot[id+":14"],p12=!!SIM.pilot[id+":12"];if(V3[t]){if(p14&&!p12)return"a";if(p12&&!p14)return"b";return"m"}if(p14&&!p12)SIM.vs[id]="a";else if(p12&&!p14)SIM.vs[id]="b";return SIM.vs[id]||"b"}
  if(t==="hand53")return SIM.man[id]||"m";
+ if(t==="delayv"||t==="seqv")return tmrState(c);
  if(PIL[t])return SIM.pilot[id]?"a":"b";
  if(MAN[t])return SIM.man[id]?"a":"b";
  var c14=!!SIM.coil[id+":14"],c12=!!SIM.coil[id+":12"];
@@ -904,6 +906,12 @@ function vstate(c){var t=c.type,k=ELEC[t],id=c.id;
  return"b"}
 function valveConn(t,s){
  if(t==="v22no")return s==="a"?[]:[["1","2"]];
+ if(t==="v53pe")t="v53e";
+ if(t==="v53po")t="v53o";
+ if(t==="mech52")t="v52s";
+ if(t==="v32po")t="v32so";
+ if(t==="v32d"||t==="mech32i"||t==="softst"||t==="delayv")t="v32s";
+ if(t==="seqv")return s==="a"?[["1","2"]]:[];
  if(t==="v22p")t="v22";
  if(t==="v52pd"||t==="push52")t="v52s";
  if(t==="v53pc"||t==="hand53")t="v53c";
@@ -914,6 +922,11 @@ function valveConn(t,s){
  if(t==="v22")return s==="a"?[["1","2"]]:[];
  if(t==="mech32"||t==="foot32")return s==="a"?[["1","2"]]:[["2","@"]];
  return[]}
+/* v1.6.5：延時閥（12 口有壓力滿設定秒數才切換）、順序閥（1 口有壓力，且同一條管路上的氣缸停止後才打開；打開後到 1 口失壓前保持） */
+function tmrDelay(c){var d=parseFloat(c.props&&c.props.delay);return d>=0?d:1}
+function seqReady(c){var V=window.__v160;if(!V||!V.reach||!V.adj)return true;var mv=actList().filter(function(a){return SIM.mov[a.id]});if(!mv.length)return true;var hit={};V.reach(c.id+".1",V.adj(),true).forEach(function(r){hit[r]=1});return !mv.some(function(a){return portsOf(a).some(function(p){return hit[a.id+"."+p.id]})})}
+function tmrState(c){var id=c.id,on=!!SIM.pilot[id];SIM.tmr=SIM.tmr||{};var r=SIM.tmr[id]||(SIM.tmr[id]={});if(!on){r.t0=null;r.open=false;return"b"}if(r.t0==null)r.t0=SIM.t;if(r.open)return"a";var need=c.type==="delayv"?tmrDelay(c):0.15;if(SIM.t-r.t0+1e-9<need)return"b";if(c.type==="seqv"&&!seqReady(c))return"b";r.open=true;return"a"}
+function tmrPending(){try{compute()}catch(e){return false}return state.comps.some(function(c){return(c.type==="delayv"||c.type==="seqv")&&SIM.pilot[c.id]&&!(SIM.tmr&&SIM.tmr[c.id]&&SIM.tmr[c.id].open)})}
 function hasPort(c,id){try{return portsOf(c).some(function(q){return q.id===id})}catch(e){return false}}
 function compute(){var net;for(var it=0;it<8;it++){net=compute0();var chg=false;state.comps.forEach(function(c){if(PIL2[c.type]){["14","12"].forEach(function(q){var o=pst(net,c.id+"."+q)==="P";if(!!SIM.pilot[c.id+":"+q]!==o){SIM.pilot[c.id+":"+q]=o;chg=true}});return}var pp=PIL[c.type];if(!pp)return;var on=pst(net,c.id+"."+pp)==="P";if(!!SIM.pilot[c.id]!==on){SIM.pilot[c.id]=on;chg=true}});if(!chg)break}return net}
 function compute0(){
@@ -929,22 +942,23 @@ function compute0(){
   state.comps.forEach(function(v){if(!isValve(v.type)||!v.props.station)return;var sz=sizeOf(v);var cx=v.x+sz.w/2,cb=v.y+sz.h;if(Math.abs(cb-(c.y+6))<4&&cx>c.x&&cx<c.x+W){L0.push(v.id+".1");if(hasPort(v,"3")){L1.push(v.id+".3");dg(v.id+".3")}if(hasPort(v,"5")){L2.push(v.id+".5");dg(v.id+".5")}dg(v.id+".1")}});
   [L0,L1,L2].forEach(function(Lx){for(var i=1;i<Lx.length;i++)u(Lx[0],Lx[i])});(window.__islVent133?window.__islVent133(c,[L0,L1,L2]):[L1[0],L2[0]]).forEach(function(x){vents.push(x)})});
  state.comps.forEach(function(c){var t=c.type,id=c.id;function P(p){return id+"."+p}
-  if(t==="air_source")src.push(P("OUT"));
+  if(isSrcT(t))src.push(P("OUT"));
   else if(PASS[t])bi(P("1"),P("2"));
   else if(ALLC[t]){var ps=portsOf(c);for(var i=1;i<ps.length;i++)bi(P(ps[0].id),P(ps[i].id))}
   else if(t==="vac_mod"){var vm=vstate(c);if(vm==="a")vac.push(c);else if(vm==="b")bi(P("1"),P("V"));else vents.push(P("V"))}
   else if(t==="vac_pump"){vsrc.push(P("V"))}
   else if(t==="pcheck"){if(SIM.pilot[id])bi(P("1"),P("2"));else{pE.push([P("1"),P("2")]);vE.push([P("1"),P("2")]);chk.push([P("1"),P("2")])}}
+  else if(t==="seqv"){var s9=vstate(c);if(s9==="a")bi(P("1"),P("2"));pE.push([P("2"),P("1")]);vE.push([P("2"),P("1")]);chk.push([P("2"),P("1")])}
   else if(t==="check"){pE.push([P("1"),P("2")]);vE.push([P("1"),P("2")]);chk.push([P("1"),P("2")])}
   else if(t==="motor_air"){["1","2"].forEach(function(x){if(!deg[P(x)])vents.push(P(x))})}
   else if(t==="shuttle"||t==="twop"){vE.push([P("2"),P("1a")],[P("2"),P("1b")]);if(t==="shuttle")pE.push([P("1a"),P("2")],[P("1b"),P("2")]);else twop.push(c)}
   else if(t==="qexh"){pE.push([P("1"),P("2")]);vE.push([P("2"),P("3")],[P("2"),P("1")]);if(!deg[P("3")])vents.push(P("3"))}
-  else if(t==="silencer"||t==="silencer_v"||t==="blowoff"||t==="silencer_t"||t==="exh_clean")vents.push(P("1"));
+  else if(t==="silencer"||t==="exhport"||t==="silencer_v"||t==="blowoff"||t==="silencer_t"||t==="exh_clean")vents.push(P("1"));
   else if(t==="vac_gen"){vE.push([P("1"),P("3")]);if(!deg[P("3")])vents.push(P("3"));vac.push(c);vgo.push(c)}
   else if(ACTS[t]){["A","B"].forEach(function(x){if(hasPort(c,x)&&!deg[P(x)])vents.push(P(x))})}
   else if(isValve(t)){var s=vstate(c);valveConn(t,s).forEach(function(pr){if(pr[1]==="@")vents.push(P(pr[0]));else bi(P(pr[0]),P(pr[1]))});["3","5"].forEach(function(x){if(hasPort(c,x)&&!deg[P(x)])vents.push(P(x))})}
  });
- if(SIM.cut){src.length=0;vsrc.length=0;SIM.virt=false}else if(!src.length&&!vsrc.length&&!state.comps.some(function(c){return c.type==="air_source"})){state.comps.forEach(function(c){if(isValve(c.type)&&hasPort(c,"1"))src.push(c.id+".1");if(c.type==="island")src.push(c.id+".1L")});SIM.virt=src.length>0}else SIM.virt=false;
+ if(SIM.cut){src.length=0;vsrc.length=0;SIM.virt=false}else if(!src.length&&!vsrc.length&&!state.comps.some(function(c){return isSrcT(c.type)})){state.comps.forEach(function(c){if(isValve(c.type)&&hasPort(c,"1"))src.push(c.id+".1");if(c.type==="island")src.push(c.id+".1L")});SIM.virt=src.length>0}else SIM.virt=false;
  var pEn=pE.map(function(e){return[f(e[0]),f(e[1])]}),vEn=vE.map(function(e){return[f(e[0]),f(e[1])]});
  var Pn={};src.forEach(function(x){Pn[f(x)]=1});
  var ch=true;while(ch){ch=false;pEn.forEach(function(e){if(Pn[e[0]]&&!Pn[e[1]]){Pn[e[1]]=1;ch=true}});twop.forEach(function(c){var o=f(c.id+".2");if(!Pn[o]&&Pn[f(c.id+".1a")]&&Pn[f(c.id+".1b")]){Pn[o]=1;ch=true}})}
@@ -960,7 +974,7 @@ function compute0(){
  ch=true;while(ch){ch=false;qEn.forEach(function(e){if(Qn[e[0]]&&!Qn[e[1]]&&!Pn[e[1]]){Qn[e[1]]=1;ch=true}})}
  return{n:f,P:Pn,V:Vn,Q:Qn,vEn:vEn}}
 function pst(net,ref){var r=net.n(ref);return net.P[r]?"P":(net.Q[r]?"Q":(net.V[r]?"V":"-"))}
-function actTarget(c,net){if(ACTS[c.type]===9){return{t:pst(net,c.id+".V")==="Q"?1:0}}/* v1.6：吸盤也能排進動作順序：吸盤+＝吸附、吸盤-＝放開 */var a=pst(net,c.id+".A");if(ACTS[c.type]===3||ACTS[c.type]===1){var ex3=ACTS[c.type]===1?1:0;var nos=SIM.cut||!state.comps.some(function(q){return q.type==="air_source"&&state.wires.some(function(w){return String(w.from).split(".")[0]===q.id||String(w.to).split(".")[0]===q.id})});if(a==="P")return{t:ex3};if(a==="V"||nos)return{t:1-ex3};return{t:null}}
+function actTarget(c,net){if(c.type==="cyl_lock"&&pst(net,c.id+".L")!=="P")return{t:null,lock:1};/* v1.6.5：附鎖氣缸 L 口沒壓力＝鎖住 */if(ACTS[c.type]===9){return{t:pst(net,c.id+".V")==="Q"?1:0}}/* v1.6：吸盤也能排進動作順序：吸盤+＝吸附、吸盤-＝放開 */var a=pst(net,c.id+".A");if(ACTS[c.type]===3||ACTS[c.type]===1){var ex3=ACTS[c.type]===1?1:0;var nos=SIM.cut||!state.comps.some(function(q){return isSrcT(q.type)&&state.wires.some(function(w){return String(w.from).split(".")[0]===q.id||String(w.to).split(".")[0]===q.id})});if(a==="P")return{t:ex3};if(a==="V"||nos)return{t:1-ex3};return{t:null}}
  var b=pst(net,c.id+".B");
  if(a==="P"&&b!=="P")return b==="V"?{t:1}:{t:null,stall:"B",want:1};
  if(b==="P"&&a!=="P")return a==="V"?{t:0}:{t:null,stall:"A",want:0};
@@ -979,7 +993,7 @@ function findCtrl(goals){var vs=valveList(),best=null;
  SIM.force={};var net=compute();if(goalOK(goals,net)){SIM.force=null;return{}}
  vs.forEach(function(v){statesOf(v).forEach(function(s){SIM.force={};SIM.force[v.id]=s;var nt=compute();if(goalOK(goals,nt)){var cost=sideCost(goals,nt);if(!best||cost<best.cost){var fo={};fo[v.id]=s;best={cost:cost,f:fo}}}})});
  if(!best){for(var i=0;i<vs.length&&!best;i++)for(var j=i+1;j<vs.length&&!best;j++){statesOf(vs[i]).forEach(function(s1){statesOf(vs[j]).forEach(function(s2){if(best)return;SIM.force={};SIM.force[vs[i].id]=s1;SIM.force[vs[j].id]=s2;if(goalOK(goals,compute())){best={f:JSON.parse(JSON.stringify(SIM.force))}}})})}}
- SIM.force=null;return best?best.f:null}
+ SIM.force=null;if(!best&&tmrPending())return{};/* v1.6.5：延時閥／順序閥還在計時，先不換閥，等它自己打開 */return best?best.f:null}
 function applyState(c,s){var id=c.id,k=ELEC[c.type];
  if(c.type==="hand53"){SIM.man[id]=s;return}
  if(MAN[c.type]){SIM.man[id]=(s==="a");return}
@@ -1004,7 +1018,7 @@ function seqTick(dt){var q=SIM.seq;if(!q||q.state!=="run")return;q.stepT+=dt;q.c
  else startStep(ni)}
 function stepBtn(){var q=SIM.seq;if(q&&q.state==="pause"){startStep(q.next);msg("單步執行：步驟 "+(q.next+1));return}runSeq("step")}
 function stopSeq(){var q=SIM.seq;if(q&&(q.state==="run"||q.state==="pause")){q.state="stop";msg("已停止（停在步驟 "+(q.i+1)+"）")}}
-function resetSim(){SIM.seq=null;SIM.coil={};SIM.man={};SIM.vs={};SIM.pulse=[];Object.keys(SIM.pos).forEach(function(k){delete SIM.pos[k]});actList().forEach(function(c){SIM.pos[c.id]=0});SIM.stall={};msg("已重置：所有線圈斷電、致動器回原點");render();buildPanel()}
+function resetSim(){SIM.seq=null;SIM.tmr={};SIM.coil={};SIM.man={};SIM.vs={};SIM.pulse=[];Object.keys(SIM.pos).forEach(function(k){delete SIM.pos[k]});actList().forEach(function(c){SIM.pos[c.id]=0});SIM.stall={};msg("已重置：所有線圈斷電、致動器回原點");render();buildPanel()}
 /* ---------- 迴圈 ---------- */
 var lastTs=0,lastPanel=0;
 function loop(ts){if(!SIM.on)return;if(!SIM.manualClock){var dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0;tick(dt)}lastTs=ts;requestAnimationFrame(loop)}
@@ -1015,8 +1029,8 @@ function tick(dt){if(!SIM.on)return;var sdt=dt*SIM.speed;SIM.t+=sdt;var net=comp
  var now=Date.now();if(now-lastPanel>90||!dt||k0!==k1||q0!==q1){lastPanel=now;panelUpdate()}}
 function redrawComp(c){var g=cv.querySelector('g[data-comp="'+c.id+'"]');if(!g)return;var kids=[].slice.call(g.childNodes);kids.forEach(function(k,i){if(i===0)return;if(k.getAttribute&&k.getAttribute("data-port"))return;g.removeChild(k)});var gi=E("g",{"data-simbody":"1"});g.insertBefore(gi,g.childNodes[1]||null);try{SYM[c.type].draw(gi,c)}catch(e){}}
 /* ---------- 疊圖：管線上色、閥位、線圈、感測器 ---------- */
-var CELLS={v22no:[16,12,30,28,2],v22p:[16,12,30,28,2],v52pd:[16,12,30,28,2],push52:[16,12,30,28,2],v53pc:[24,12,30,28,3],hand53:[24,12,30,28,3],v32so:[16,12,30,28,2],v52p:[16,12,30,28,2],v32p:[16,12,30,28,2],hand52:[16,12,30,28,2],push32:[16,12,30,28,2],residual:[16,12,30,28,2],v52s:[16,12,30,28,2],v52d:[16,12,30,28,2],v32s:[16,12,30,28,2],v22:[16,12,30,28,2],hand32:[16,12,30,28,2],v53c:[24,12,30,28,3],v53o:[24,12,30,28,3],v53e:[24,12,30,28,3],mech32:[10,14,20,20,2],foot32:[10,16,20,20,2]};
-var COILR={vac_mod:[64,20],v52d:[76,20],v53c:[122,20],v53o:[122,20],v53e:[122,20]};
+var CELLS={v32d:[16,12,30,28,2],v32po:[16,12,30,28,2],mech52:[16,12,30,28,2],mech32i:[16,12,30,28,2],softst:[16,12,30,28,2],delayv:[56,18,30,28,2],v53pe:[24,12,30,28,3],v53po:[24,12,30,28,3],v22no:[16,12,30,28,2],v22p:[16,12,30,28,2],v52pd:[16,12,30,28,2],push52:[16,12,30,28,2],v53pc:[24,12,30,28,3],hand53:[24,12,30,28,3],v32so:[16,12,30,28,2],v52p:[16,12,30,28,2],v32p:[16,12,30,28,2],hand52:[16,12,30,28,2],push32:[16,12,30,28,2],residual:[16,12,30,28,2],v52s:[16,12,30,28,2],v52d:[16,12,30,28,2],v32s:[16,12,30,28,2],v22:[16,12,30,28,2],hand32:[16,12,30,28,2],v53c:[24,12,30,28,3],v53o:[24,12,30,28,3],v53e:[24,12,30,28,3],mech32:[10,14,20,20,2],foot32:[10,16,20,20,2]};
+var COILR={v32d:[76,20],vac_mod:[64,20],v52d:[76,20],v53c:[122,20],v53o:[122,20],v53e:[122,20]};
 function ovText(g,x,y,s,fill,fs){var t=E("text",{x:x,y:y,"font-size":fs||12,"font-family":"Arial, 'Noto Sans TC', sans-serif","font-weight":"700",fill:fill,"text-anchor":"middle","pointer-events":"none","data-simov":"1",stroke:"#fff","stroke-width":3,"paint-order":"stroke"},g);t.textContent=s;return t}
 function reedLit(c){var best=null,cc={x:c.x+18,y:c.y+11};actList().forEach(function(a){var sz=sizeOf(a);var d=Math.hypot(a.x+sz.w/2-cc.x,a.y+sz.h/2-cc.y);if(d<260&&(!best||d<best.d))best={d:d,a:a}});if(!best)return false;var a=best.a,end=1;if(hasPort(a,"B")){var pa=portPos(a.id+".A"),pb=portPos(a.id+".B");if(pa&&pb)end=Math.hypot(pb.x-cc.x,pb.y-cc.y)<=Math.hypot(pa.x-cc.x,pa.y-cc.y)?1:0}var p=SIM.pos[a.id]||0;return Math.abs(p-end)<0.02}
 function overlay(net){if(!SIM.on||!net)return;[].slice.call(cv.querySelectorAll("[data-simov]")).forEach(function(e){e.parentNode&&e.parentNode.removeChild(e)});
@@ -1030,6 +1044,8 @@ function overlay(net){if(!SIM.on||!net)return;[].slice.call(cv.querySelectorAll(
  state.comps.forEach(function(c){var g=cv.querySelector('g[data-comp="'+c.id+'"]');if(!g)return;var t=c.type;
   if(CELLS[t]){var cl=CELLS[t],s=vstate(c),idx=cl[4]===3?(s==="a"?0:(s==="m"?1:2)):(s==="a"?0:1);E("rect",{x:cl[0]+idx*cl[2],y:cl[1],width:cl[2],height:cl[3],fill:"#2783DE","fill-opacity":.2,stroke:"#2783DE","stroke-width":2,"pointer-events":"none","data-simov":"1"},g)}
   if(ELEC[t]){if(SIM.coil[c.id+":14"])E("rect",{x:0,y:20,width:16,height:12,fill:"#E53935","fill-opacity":.75,"pointer-events":"none","data-simov":"1"},g);var rr=COILR[t];if(rr&&SIM.coil[c.id+":12"])E("rect",{x:rr[0],y:rr[1],width:16,height:12,fill:"#E53935","fill-opacity":.75,"pointer-events":"none","data-simov":"1"},g)}
+  if(t==="cyl_lock"&&pst(net,c.id+".L")!=="P")ovText(g,sizeOf(c).w/2,-6,"鎖定中","#6A1B9A",12);
+  if((t==="delayv"||t==="seqv")&&SIM.pilot[c.id]&&SIM.tmr&&SIM.tmr[c.id]&&!SIM.tmr[c.id].open&&SIM.tmr[c.id].t0!=null)ovText(g,sizeOf(c).w/2,-6,t==="delayv"?("計時 "+Math.max(0,tmrDelay(c)-(SIM.t-SIM.tmr[c.id].t0)).toFixed(1)+" s"):"等待前一動作到位","#E65100",12);
   if(ACTS[t]&&SIM.stall[c.id])ovText(g,sizeOf(c).w/2,-6,"排氣受阻","#C62828",12);
   if(t==="reed"&&reedLit(c))E("circle",{cx:18,cy:10,r:6,fill:"#00C853",stroke:"#1B5E20","stroke-width":1,"pointer-events":"none","data-simov":"1"},g);
   if(t==="gauge"||t==="psw_e"||t==="vac_sw"||t==="flowsw"){var pid=(portsOf(c)[0]||{}).id;var s2=pst(net,c.id+"."+pid);if(s2==="P"||s2==="Q"){var sz2=sizeOf(c);E("circle",{cx:sz2.w-4,cy:4,r:5,fill:s2==="P"?"#00C853":"#00ACC1","pointer-events":"none","data-simov":"1"},g)}}
@@ -1600,7 +1616,7 @@ var _pl=window.__plab131;window.__plab131=function(c,p){try{if(c&&c.type==="isla
 function connSet(){var s={};state.wires.forEach(function(w){s[w.from]=1;s[w.to]=1});(state.docks||[]).forEach(function(d){s[d.a]=1;s[d.b]=1});return s}
 function bbox(c){var sz=sizeOf(c);var r90=((c.rot||0)%180)!==0;var w=r90?sz.h:sz.w,h=r90?sz.w:sz.h;var cx=c.x+sz.w/2,cy=c.y+sz.h/2;return{c:c,x1:cx-w/2,y1:cy-h/2,x2:cx+w/2,y2:cy+h/2,a:w*h}}
 function check(){var out=[];function add(lv,ids,msg){out.push({lv:lv,ids:ids,msg:msg})}var cs=state.comps,cn=connSet();
- var hasAir=cs.some(function(c){return c.type==="air_source"});if(!hasAir&&cs.some(function(c){return isAct(c)||isV(c)}))add(0,[],"圖面沒有「氣源」元件，模擬時無法供氣");
+ var hasAir=cs.some(function(c){return isSrcT(c.type)});if(!hasAir&&cs.some(function(c){return isAct(c)||isV(c)}))add(0,[],"圖面沒有「氣源」元件，模擬時無法供氣");
  state.wires.forEach(function(w){[w.from,w.to].forEach(function(r){var a=String(r).split(".");var c=findComp(a[0]);var ok=false;if(c){var rest=a.slice(1).join(".");ok=/^e:/.test(rest)||portsOf(c).some(function(p){return p.id===a[1]})}if(!ok)add(0,c?[c.id]:[],"有管路接到不存在的接口，請刪除後重新拉線")})});
  cs.forEach(function(c){if(c.type!=="island"||c.rot||c.mir)return;var r=islInfo(c);r.info.forEach(function(x,li){if(x.e&&x.s)add(0,[c.id],"閥島 "+["1","3","5"][li]+" 線同時接到電磁閥的供氣口(1)與排氣口(3/5)，供排氣互衝")});
   if(r.any)r.vent.forEach(function(v,li){if(v)return;var ln=["1","3","5"][li];var open=[ln+"L",ln+"R"].filter(function(e){return !cn[c.id+"."+e]});if(open.length===2)add(0,[c.id],"閥島供氣線（"+ln+" 線）兩端都沒有接氣源");else if(open.length)add(1,[c.id],"閥島供氣線 "+open.join("、")+" 端口未接塞頭，會漏氣")})});
@@ -3958,7 +3974,7 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
      8. 模擬介面
      ===================================================================== */
   /* 找不到閥位時，說明是哪裡沒接好 */
-  var PASSD = { vac_filter: 1, vac_sw: 1, psw_e: 1, vac_gauge: 1, tee: 1, ytee: 1, cross: 1, fit_s: 1, fit_l: 1, fitting: 1, check: 1, pcheck: 1, flowin: 1, flowout: 1, flowmid: 1, qexh: 1, filter: 1, regulator: 1, regline: 1, lubricator: 1, frl: 1, frl_e: 1, fr2: 1, energy: 1, aff: 1, afm: 1, dryer: 1, tank: 1, qcoup: 1, ballv: 1, residual: 1, booster: 1, flowsw: 1, itv: 1, shuttle: 1 };
+  var PASSD = { aftercool: 1, dryer_ad: 1, orifice: 1, rjoint: 1, fmeter: 1, aoconv: 1, pswm: 1, psen: 1, vac_filter: 1, vac_sw: 1, psw_e: 1, vac_gauge: 1, tee: 1, ytee: 1, cross: 1, fit_s: 1, fit_l: 1, fitting: 1, check: 1, pcheck: 1, flowin: 1, flowout: 1, flowmid: 1, qexh: 1, filter: 1, regulator: 1, regline: 1, lubricator: 1, frl: 1, frl_e: 1, fr2: 1, energy: 1, aff: 1, afm: 1, dryer: 1, tank: 1, qcoup: 1, ballv: 1, residual: 1, booster: 1, flowsw: 1, itv: 1, shuttle: 1 };
   function isValveC(c) { var d = SYM[c.type]; if (!d || c.type === "island") return false; return /方向閥|電磁閥|氣控閥|手動閥/.test(d.cat || "") || c.type === "hand32"; }
   function adj() {
     var m = {}; function add(a, b) { (m[a] = m[a] || []).push(b); (m[b] = m[b] || []).push(a); }
@@ -3988,7 +4004,7 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
   }
   function fedOK(v) {
     if (v.props.station) return true;
-    var M = adj(); return reach(v.id + ".1", M, true).some(function (r) { var c = cmp(r); return c && c.type === "air_source"; });
+    var M = adj(); return reach(v.id + ".1", M, true).some(function (r) { var c = cmp(r); return c && isSrcT(c.type); });
   }
   function diagnose(act) {
     var vs = ctrlValves(act), lab = aLab(act);
@@ -3996,7 +4012,7 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
     if (open.length) return { id: act.id, t: "「" + lab + "」的 " + open.map(function (p) { return p.id; }).join("、") + " 口沒有接管路" };
     if (!vs.length) return { id: act.id, t: "「" + lab + "」的管路沒有接到任何方向閥" };
     var nf = vs.filter(function (v) { return !fedOK(v); });
-    if (nf.length && state.comps.some(function (c) { return c.type === "air_source"; })) return { id: nf[0].id, t: nf.map(vLab).join("、") + " 的 1 口沒有接到氣源（請接到三點組合出口或主管路）" };
+    if (nf.length && state.comps.some(function (c) { return isSrcT(c.type); })) return { id: nf[0].id, t: nf.map(vLab).join("、") + " 的 1 口沒有接到氣源（請接到三點組合出口或主管路）" };
     return null;
   }
   var dObs = new MutationObserver(function () {
@@ -4215,7 +4231,7 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
     try {
       S.S.coil = {}; S.S.vs = {}; S.S.man = {}; S.S.pilot = {}; S.S.force = null; S.S.cut = !!cut;
       /* 斷氣：氣源那一端視為排空（主管路的殘壓會洩掉） */
-      if (cut) state.comps.forEach(function (q) { if (q.type !== "air_source") return; var v = { id: "__v160_" + q.id, type: "silencer", x: -99999, y: -99999, rot: 0, mir: 0, props: {} }; state.comps.push(v); state.docks = state.docks || []; var d = { a: q.id + ".OUT", b: v.id + ".1" }; state.docks.push(d); tmp.push([v, d]); });
+      if (cut) state.comps.forEach(function (q) { if (!isSrcT(q.type)) return; var v = { id: "__v160_" + q.id, type: "silencer", x: -99999, y: -99999, rot: 0, mir: 0, props: {} }; state.comps.push(v); state.docks = state.docks || []; var d = { a: q.id + ".OUT", b: v.id + ".1" }; state.docks.push(d); tmp.push([v, d]); });
       var net = S.compute();
       if (/^pad/.test(c.type)) return { pad: S.pst(net, c.id + ".V") };
       var A = S.pst(net, c.id + ".A"), B = hasP(c, "B") ? S.pst(net, c.id + ".B") : null;
@@ -4588,6 +4604,127 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
   try { buildPalette(); } catch (e) {}
 })();
 </script>
+<script>/* ===== v1.6.5：補齊 ISO 1219-1 常用氣動元件 =====
+   畫法依 ISO 1219-1：壓縮機＝圓＋空心三角（氣壓）指向出口；冷卻器＝菱形＋三角朝外；
+   壓力閥＝方框＋偏位箭頭＋彈簧；延時閥＝節流＋氣室＋3/2 氣控閥（虛線框）；
+   附鎖氣缸＝鎖定單元在桿側，L 口加壓解鎖。模擬規則寫在 vstate／tmrState／actTarget。 */
+(function () {
+  "use strict";
+  var K = "#2C2C2B";
+  function F(g, d) { return el("path", { d: d, fill: K, stroke: K, "stroke-width": 1, "stroke-linejoin": "round" }, g); }
+  function D(g, x1, y1, x2, y2) { return el("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: K, "stroke-width": 1.2, "stroke-dasharray": "3 2.5" }, g); }
+  function DB(g, x, y, w, h) { return el("rect", { x: x, y: y, width: w, height: h, fill: "none", stroke: K, "stroke-width": 1, "stroke-dasharray": "6 3" }, g); }
+  function dia(g, cx, cy, r) { P(g, "M" + cx + "," + (cy - r) + " L" + (cx + r) + "," + cy + " L" + cx + "," + (cy + r) + " L" + (cx - r) + "," + cy + " Z"); }
+  function mot(g, cx, cy, r) { C(g, cx, cy, r); var t = T(g, cx, cy + 4, "M", 9); t.setAttribute("font-weight", "700"); t.setAttribute("pointer-events", "none"); }
+  function thr(g, x, y) { P(g, "M" + (x - 5) + "," + (y - 7) + " Q" + x + "," + y + " " + (x - 5) + "," + (y + 7)); P(g, "M" + (x + 5) + "," + (y - 7) + " Q" + x + "," + y + " " + (x + 5) + "," + (y + 7)); }
+  function roller(g) { L(g, 6, 26, 16, 26); C(g, 5, 26, 4.5); }
+  function add(k, o) { o.no = 1; SYM[k] = o; }
+  var p32 = function () { return [{ id: "2", x: 61, y: 2 }, { id: "1", x: 54, y: 52 }, { id: "3", x: 68, y: 52 }]; };
+  function body32nc(g) { drawCells(g, 16, 2); AR(g, 16 + 8, 40, 16 + 15, 14); blockT(g, 16 + 22, 40, -1); AR(g, 46 + 15, 12, 46 + 22, 38); blockT(g, 46 + 8, 40, -1); L(g, 46 + 15, 12, 46 + 15, 2); L(g, 46 + 8, 40, 46 + 8, 52); L(g, 46 + 22, 40, 46 + 22, 52); T(g, 46 + 20, 8, "2", 7); T(g, 46 + 3, 50, "1", 7); T(g, 46 + 27, 50, "3", 7); }
+
+  /* ---------- 氣源與調理 ---------- */
+  add("compressor", { nm: "空氣壓縮機", cat: "氣源與調理", ds: "air compressor 壓縮機（電動機驅動），可取代「氣源」當供氣起點", w: 96, h: 48,
+    draw: function (g) { mot(g, 18, 24, 14); L(g, 32, 22, 52, 22); L(g, 32, 26, 52, 26); C(g, 66, 24, 14); P(g, "M67,16 L80,24 L67,32 Z"); L(g, 80, 24, 96, 24); },
+    ports: function () { return [{ id: "OUT", x: 96, y: 24 }]; } });
+  add("aftercool", { nm: "後冷卻器", cat: "氣源與調理", ds: "aftercooler 冷卻器（壓縮機出口降溫、析出冷凝水）", w: 52, h: 52,
+    draw: function (g) { L(g, 0, 26, 10, 26); dia(g, 26, 26, 16); L(g, 42, 26, 52, 26); L(g, 26, 10, 26, 42, 1.2); F(g, "M26,2 L21.5,9 L30.5,9 Z"); F(g, "M26,50 L21.5,43 L30.5,43 Z"); },
+    ports: function () { return [{ id: "1", x: 0, y: 26 }, { id: "2", x: 52, y: 26 }]; } });
+  add("dryer_ad", { nm: "吸附式乾燥機", cat: "氣源與調理", ds: "desiccant air dryer 吸附式（無熱再生）乾燥機", w: 52, h: 44,
+    draw: function (g) { L(g, 0, 22, 10, 22); dia(g, 26, 22, 16); L(g, 42, 22, 52, 22); L(g, 17, 22, 35, 22, 1.2); F(g, "M26,21 L21.5,13 L30.5,13 Z"); F(g, "M26,23 L21.5,31 L30.5,31 Z"); },
+    ports: function () { return [{ id: "1", x: 0, y: 22 }, { id: "2", x: 52, y: 22 }]; } });
+  add("softst", { nm: "緩啟動閥", cat: "氣源與調理", ds: "soft start valve 緩啟動（慢速加壓）電磁閥，殘壓排出 3 口（SMC AV）", w: 92, h: 52,
+    draw: function (g) { body32nc(g); solen(g, 0, 20); sprH(g, 76, 21, 1); var t = T(g, 8, 9, "緩啟", 6.5); t.setAttribute("fill", "#9B9891"); t.setAttribute("pointer-events", "none"); },
+    ports: p32 });
+
+  /* ---------- 方向閥 ---------- */
+  add("v32d", { nm: "3/2 雙線圈", cat: "電磁閥", ds: "3/2 雙線圈 記憶型 double solenoid", w: 92, h: 52,
+    draw: function (g) { body32nc(g); solen(g, 0, 20); solen(g, 76, 20); },
+    ports: p32 });
+  add("v32po", { nm: "3/2 氣控閥 NO", cat: "氣控閥", ds: "3/2 常開 氣控 pilot normally open", w: 92, h: 52,
+    draw: function (g) { drawCells(g, 16, 2); AR(g, 16 + 15, 12, 16 + 22, 38); blockT(g, 16 + 8, 40, -1); AR(g, 46 + 8, 40, 46 + 15, 14); blockT(g, 46 + 22, 40, -1); L(g, 46 + 15, 12, 46 + 15, 2); L(g, 46 + 8, 40, 46 + 8, 52); L(g, 46 + 22, 40, 46 + 22, 52); T(g, 46 + 20, 8, "2", 7); T(g, 46 + 3, 50, "1", 7); T(g, 46 + 27, 50, "3", 7); pil(g, 0, 26); sprH(g, 76, 21, 1); T(g, 0, 20, "10", 7); },
+    ports: function () { return p32().concat([{ id: "10", x: 0, y: 26 }]); } });
+  function core53b(g) { drawCells(g, 24, 3); act52(g, 24); rest52(g, 84); stubs52(g, 54, 52); sprH(g, 16, 21, 1); sprH(g, 114, 21, 1); }
+  add("v53pe", { nm: "5/3 中位排氣 氣控閥", cat: "氣控閥", ds: "5/3 中位排氣 雙氣控 pilot exhaust center", w: 138, h: 52,
+    draw: function (g) { core53b(g); var m = 54; AR(g, m + 7, 12, m + 5, 38); AR(g, m + 23, 12, m + 25, 38); blockT(g, m + 15, 40, -1); pil(g, 0, 26); pilR(g, 138, 26); T(g, 0, 20, "14", 7); T(g, 126, 20, "12", 7); },
+    ports: function () { return valvePorts(54, 52).concat([{ id: "14", x: 0, y: 26 }, { id: "12", x: 138, y: 26 }]); } });
+  add("v53po", { nm: "5/3 中位加壓 氣控閥", cat: "氣控閥", ds: "5/3 中位加壓 雙氣控 pilot pressure center", w: 138, h: 52,
+    draw: function (g) { core53b(g); var m = 54; AR(g, m + 15, 40, m + 7, 14); AR(g, m + 15, 40, m + 23, 14); blockT(g, m + 5, 40, -1); blockT(g, m + 25, 40, -1); pil(g, 0, 26); pilR(g, 138, 26); T(g, 0, 20, "14", 7); T(g, 126, 20, "12", 7); },
+    ports: function () { return valvePorts(54, 52).concat([{ id: "14", x: 0, y: 26 }, { id: "12", x: 138, y: 26 }]); } });
+  add("mech52", { nm: "滾輪機械閥 5/2", cat: "手動閥", ds: "滾輪 機械閥 roller 5/2 極限閥", w: 92, h: 52,
+    draw: function (g) { drawCells(g, 16, 2); act52(g, 16); rest52(g, 46); stubs52(g, 46, 52); roller(g); sprH(g, 76, 21, 1); },
+    ports: function () { return valvePorts(46, 52); } });
+  add("mech32i", { nm: "單向滾輪閥 3/2", cat: "手動閥", ds: "單向滾輪 空回式 idle return roller 3/2 NC", w: 92, h: 52,
+    draw: function (g) { body32nc(g); L(g, 9, 26, 16, 26); L(g, 9, 26, 4, 15); C(g, 4, 11, 4); L(g, 6, 22, 12, 20, 1.1); sprH(g, 76, 21, 1); },
+    ports: p32 });
+
+  /* ---------- 壓力與流量控制 ---------- */
+  add("seqv", { nm: "順序閥", cat: "閥類", ds: "sequence valve 順序閥 附單向閥（內部先導，1 口壓力達設定才通 2 口；回程 2→1 經單向閥排氣）", w: 96, h: 52,
+    draw: function (g) { R(g, 18, 10, 28, 30); L(g, 32, 52, 32, 40); L(g, 32, 0, 32, 10); AR(g, 38, 36, 38, 14); D(g, 32, 46, 8, 46); D(g, 8, 46, 8, 25); D(g, 8, 25, 18, 25); sprH(g, 46, 25, 1); L(g, 48, 34, 62, 14, 1.1); F(g, "M63,12.5 L56.5,15 L61,19.5 Z"); T(g, 38, 8, "2", 7); T(g, 38, 50, "1", 7);
+      L(g, 32, 4, 88, 4); L(g, 88, 4, 88, 12); P(g, "M82,18 L88,12 L94,18"); C(g, 88, 24, 6); L(g, 88, 30, 88, 48); L(g, 88, 48, 32, 48); },
+    ports: function () { return [{ id: "1", x: 32, y: 52 }, { id: "2", x: 32, y: 0 }]; } });
+  add("delayv", { nm: "延時閥 常閉", cat: "閥類", ds: "time delay valve 延時閥（節流＋氣室＋3/2 氣控閥），12 口加壓滿設定秒數才通 1→2", w: 132, h: 60,
+    draw: function (g, c) {
+      DB(g, 4, 4, 124, 54);
+      var gg = el("g", { transform: "translate(40,6)" }, g); body32nc(gg); sprH(gg, 76, 21, 1);
+      L(g, 0, 32, 8, 32); thr(g, 13, 32); L(g, 18, 32, 22, 32); R(g, 22, 25, 12, 14); pil(g, 34, 32);
+      var d = (c && c.props && c.props.delay != null && c.props.delay !== "") ? parseFloat(c.props.delay) : 1; T(g, 28, 18, "t=" + (isFinite(d) ? d : 1) + "s", 6.5);
+    },
+    ports: function () { return [{ id: "2", x: 101, y: 8 }, { id: "1", x: 94, y: 58 }, { id: "3", x: 108, y: 58 }, { id: "12", x: 0, y: 32 }]; } });
+  add("orifice", { nm: "固定節流孔", cat: "閥類", ds: "fixed orifice 固定節流（不可調）", w: 44, h: 24,
+    draw: function (g) { L(g, 0, 12, 44, 12); thr(g, 22, 12); },
+    ports: function () { return [{ id: "1", x: 0, y: 12 }, { id: "2", x: 44, y: 12 }]; } });
+
+  /* ---------- 致動器 ---------- */
+  add("cyl_tandem", { nm: "串聯氣缸", cat: "氣缸", ds: "tandem cylinder 串聯（倍力）氣缸，兩組活塞同桿、出力約 2 倍", w: 150, h: 48,
+    draw: function (g, c) { var o = simO(c, 28); R(g, 0, 4, 126, 28); L(g, 63, 4, 63, 32, 2); el("rect", { x: 18 + o, y: 5, width: 5, height: 26, fill: "#111" }, g); el("rect", { x: 81 + o, y: 5, width: 5, height: 26, fill: "#111" }, g);
+      L(g, 23 + o, 18, 81 + o, 18); L(g, 86 + o, 16, 150 + o - 28, 16); L(g, 86 + o, 20, 150 + o - 28, 20); L(g, 150 + o - 28, 10, 150 + o - 28, 26);
+      L(g, 8, 32, 8, 48); L(g, 71, 32, 71, 40); L(g, 71, 40, 8, 40, 1.1); L(g, 118, 32, 118, 48); L(g, 55, 32, 55, 44); L(g, 55, 44, 118, 44, 1.1); },
+    ports: function () { return [{ id: "A", x: 8, y: 48 }, { id: "B", x: 118, y: 48 }]; } });
+  add("cyl_lock", { nm: "附鎖氣缸", cat: "氣缸", ds: "cylinder with rod lock 端鎖／桿鎖氣缸，L 口加壓才解鎖（SMC CNA/CLJ2）", w: 120, h: 46,
+    draw: function (g, c) { var o = simO(c, 40); R(g, 0, 4, 84, 28); el("rect", { x: 24 + o, y: 5, width: 5, height: 26, fill: "#111" }, g); L(g, 29 + o, 16, 120 + o, 16); L(g, 29 + o, 20, 120 + o, 20); L(g, 120 + o, 10, 120 + o, 26);
+      R(g, 84, 8, 18, 20); L(g, 88, 10, 94, 16, 1.1); L(g, 88, 26, 94, 20, 1.1); sprH(g, 94, 6, 1); D(g, 98, 28, 98, 40); L(g, 98, 40, 98, 46); T(g, 106, 44, "L", 7);
+      L(g, 8, 32, 8, 46); L(g, 76, 32, 76, 46); },
+    ports: function () { return [{ id: "A", x: 8, y: 46 }, { id: "B", x: 76, y: 46 }, { id: "L", x: 98, y: 46 }]; } });
+  add("aoconv", { nm: "氣液轉換器", cat: "致動器", ds: "air-oil converter 氣液轉換器（空氣壓推動油，氣缸低速平穩）（SMC CC）", w: 64, h: 44,
+    draw: function (g) { L(g, 0, 22, 8, 22); R(g, 8, 6, 48, 32); L(g, 32, 6, 32, 38, 2); P(g, "M14,15 L26,22 L14,29 Z"); F(g, "M38,15 L50,22 L38,29 Z"); L(g, 56, 22, 64, 22); T(g, 20, 4, "1", 7); T(g, 44, 4, "2", 7); },
+    ports: function () { return [{ id: "1", x: 0, y: 22 }, { id: "2", x: 64, y: 22 }]; } });
+
+  /* ---------- 感測與量測 ---------- */
+  add("pswm", { nm: "壓力開關 機械式", cat: "感測與開關", ds: "pressure switch 機械式壓力開關（壓力→電氣接點 P/E）", w: 52, h: 44,
+    draw: function (g) { R(g, 6, 4, 32, 24); L(g, 14, 20, 28, 12); L(g, 28, 20, 32, 20); L(g, 14, 20, 10, 20); sprH(g, 38, 16, 1); D(g, 22, 28, 22, 36); L(g, 22, 36, 22, 44); },
+    ports: function () { return [{ id: "1", x: 22, y: 44 }]; } });
+  add("psen", { nm: "壓力感測器 類比", cat: "感測與開關", ds: "pressure transducer 類比壓力感測器（4–20 mA／1–5 V 輸出）", w: 52, h: 44,
+    draw: function (g) { R(g, 6, 4, 32, 24); C(g, 22, 16, 7); L(g, 22, 16, 26, 11, 1.1); AR(g, 38, 16, 50, 16); L(g, 22, 28, 22, 44); T(g, 44, 10, "E", 6); },
+    ports: function () { return [{ id: "1", x: 22, y: 44 }]; } });
+  add("fmeter", { nm: "流量計", cat: "感測與開關", ds: "flow meter 流量計（指示型）", w: 52, h: 32,
+    draw: function (g) { L(g, 0, 16, 14, 16); C(g, 26, 16, 12); AR(g, 18, 22, 34, 10); L(g, 38, 16, 52, 16); },
+    ports: function () { return [{ id: "1", x: 0, y: 16 }, { id: "2", x: 52, y: 16 }]; } });
+
+  /* ---------- 配管 ---------- */
+  add("exhport", { nm: "直接排氣口", cat: "配管接頭", ds: "exhaust port 排氣口（不接管、直接排大氣）", w: 24, h: 26,
+    draw: function (g) { L(g, 12, 0, 12, 12); P(g, "M5,12 L19,12 L12,24 Z"); },
+    ports: function () { return [{ id: "1", x: 12, y: 0 }]; } });
+  add("rjoint", { nm: "旋轉接頭", cat: "配管接頭", ds: "rotary joint 旋轉接頭（迴轉台、轉盤供氣）", w: 48, h: 28,
+    draw: function (g) { L(g, 0, 14, 14, 14); C(g, 24, 14, 10); C(g, 24, 14, 5); L(g, 34, 14, 48, 14); },
+    ports: function () { return [{ id: "1", x: 0, y: 14 }, { id: "2", x: 48, y: 14 }]; } });
+
+  /* 延時閥：屬性面板加「延遲秒數」 */
+  var rp0 = window.renderProps;
+  if (typeof rp0 === "function") window.renderProps = renderProps = function () {
+    rp0.apply(this, arguments);
+    try {
+      if (!sel || sel.t !== "comp") return; var c = findComp(sel.id); if (!c || c.type !== "delayv") return;
+      var box = document.querySelector("#props .propbox"); if (!box) return;
+      var w = document.createElement("div");
+      w.innerHTML = '<label class="f">延遲秒數（模擬用）</label><input type="number" id="pp-delay165" min="0" max="600" step="0.1">';
+      var h4 = box.querySelector("h4"); if (h4 && h4.nextSibling) box.insertBefore(w, h4.nextSibling); else box.appendChild(w);
+      var inp = w.querySelector("input"); inp.value = tmrDelay(c);
+      inp.addEventListener("change", function () { var v = parseFloat(inp.value); c.props.delay = v >= 0 ? v : 1; try { pushHist(); } catch (e) {} render(); autosave(); });
+    } catch (e) {}
+  };
+  try { buildPalette(); } catch (e) {}
+})();
+</script>
 <script>/* ===== v1.6.2：膠水、點膠、灌膠系統元件（分類「點膠元件」） =====
    畫法依 ISO 1219-1／JIS B 0125-1：泵＝圓＋實心三角（指向出口），馬達驅動＝圓內 M，
    液體過濾＝菱形＋虛線，加熱＝菱形內實心三角朝內。膠路接口：1＝入口、2＝出口、A／B＝雙液、X＝氣控。 */
@@ -4840,9 +4977,9 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
 
   /* ---- 3. ISO 1219-2 元件代號 ---- */
   var ACT = /^(cyl_|rodless$|gripper|rotary$|bellows$|motor_air$|pad|blowoff$)/;
-  var SUPPLY = { air_source: 1, frl: 1, frl_e: 1, fr2: 1, regline: 1, regulator: 1, filter: 1, aff: 1, afm: 1, lubricator: 1, dryer: 1, drain: 1, tank: 1, energy: 1, ballv: 1, residual: 1, booster: 1 };
-  var SENSE = { psw_e: 1, vac_sw: 1, flowsw: 1, gauge: 1, vac_gauge: 1 };
-  var SKIP = { note: 1, island: 1, blank: 1, plug: 1, tee: 1, ytee: 1, cross: 1, fit_s: 1, fit_l: 1, fitting: 1, silencer: 1, silencer_v: 1, silencer_t: 1, exh_clean: 1, hexplug: 1, hexscrew: 1, mf_blank: 1 };
+  var SUPPLY = { compressor: 1, aftercool: 1, dryer_ad: 1, softst: 1, air_source: 1, frl: 1, frl_e: 1, fr2: 1, regline: 1, regulator: 1, filter: 1, aff: 1, afm: 1, lubricator: 1, dryer: 1, drain: 1, tank: 1, energy: 1, ballv: 1, residual: 1, booster: 1 };
+  var SENSE = { pswm: 1, psen: 1, fmeter: 1, psw_e: 1, vac_sw: 1, flowsw: 1, gauge: 1, vac_gauge: 1 };
+  var SKIP = { exhport: 1, rjoint: 1, note: 1, island: 1, blank: 1, plug: 1, tee: 1, ytee: 1, cross: 1, fit_s: 1, fit_l: 1, fitting: 1, silencer: 1, silencer_v: 1, silencer_t: 1, exh_clean: 1, hexplug: 1, hexscrew: 1, mf_blank: 1 };
   function plan() {
     var V = window.__v160; if (!V) return null;
     var M = V.adj(), code = {}, n = 0, mods = [];
