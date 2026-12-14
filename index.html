@@ -4936,12 +4936,25 @@ window.MODLIB={"cats":{"S":"氣源","H":"水平直線","V":"垂直升降","C":"�
     tbl(r);
     r.rod = rodOf(r.bore, r.compact);
     if (r.twin) r.rod = rodOf(r.bore, true);
+    smcRod(r);
     return r;
+  }
+  /* 對照 SMC 型錄：桿徑和 ISO 表不同的系列（CJ2 ø16=5、CM2 ø40=14、MB ø100=30），以型錄為準 */
+  var ROD_SMC = [
+    [/^CJ2/, { 6: 3, 10: 4, 16: 5 }],
+    [/^CM2/, { 20: 8, 25: 10, 32: 12, 40: 14 }],
+    [/^MB/, { 32: 12, 40: 16, 50: 20, 63: 20, 80: 25, 100: 30, 125: 32 }]
+  ];
+  function smcRod(r) {
+    if (r.brand !== "SMC" || r.twin) return;
+    var s = r.series.replace(/^CD/, "C").replace(/^MDB/, "MB");
+    for (var i = 0; i < ROD_SMC.length; i++) if (ROD_SMC[i][0].test(s) && ROD_SMC[i][1][r.bore]) { r.rod = ROD_SMC[i][1][r.bore]; return; }
   }
   /* v1.6.4：後端（Notion「氣缸系列」）有登記的系列，以登記的型式為準；沒登記的照上面的規則 */
   function tbl(r) {
     var T = window.__cylSeries; if (!T || !T.length) return;
     var names = [r.series]; if (r.brand === "SMC" && /^CD/.test(r.series)) names.push("C" + r.series.slice(2));
+    if (r.brand === "SMC" && /^MDB/.test(r.series)) names.push("M" + r.series.slice(2)); /* MDBB…＝內建磁石的 MB */
     var best = null;
     T.forEach(function (t) {
       if (t.brand && t.brand !== r.brand) return;
