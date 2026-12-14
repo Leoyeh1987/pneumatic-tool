@@ -231,9 +231,7 @@ def mod_props(m, cats):
         "排序": {"number": m.get("sort")}, "狀態": sel(m.get("status") or "啟用"),
     }
     if SITE:
-        url = "%s/data/preview/mod/%s.svg" % (SITE, m["id"])
-        pr["預覽"] = {"url": url}
-        pr["縮圖"] = ext_file(m["id"] + ".svg", url)
+        pr["縮圖"] = ext_file(m["id"] + ".png", "%s/data/preview/png/%s.png" % (SITE, m["id"]))
     return pr
 
 
@@ -244,7 +242,8 @@ def sym_props(s):
         "排序": {"number": s.get("sort")}, "狀態": sel(s.get("status") or "啟用"), "來源": sel(s.get("src") or "內建"),
     }
     if SITE:
-        pr["預覽"] = {"url": "%s/data/preview/sym/%s.svg" % (SITE, re.sub(r"[^\w.-]", "_", s["id"]))}
+        fn = re.sub(r"[^\w.-]", "_", s["id"]) + ".png"
+        pr["縮圖"] = ext_file(fn, "%s/data/preview/png/sym/%s" % (SITE, fn))
     return pr
 
 
