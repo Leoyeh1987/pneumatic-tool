@@ -80,3 +80,15 @@
 持續更新。 有教學影片和改版說明，新功能會跟著現場需求加入。
 
 
+
+資料維護（Notion 後端）
+
+模組庫、元件符號、氣缸系列改在 Notion「氣壓迴路圖工具｜後端資料庫」維護。GitHub Actions「Notion 後端同步」每天台灣時間 02:00 把 Notion 的資料寫進 data/（也可以到 Actions 手動按 Run workflow），網頁開啟時讀 data/；讀不到（離線、本機開檔）就用程式內建資料。標題列版本號旁顯示「資料 日期」代表讀到後端，「內建資料」代表用內建。
+
+第一次設定：
+1. Notion 設定 → 整合（Integrations）→ 建「內部整合」，複製 secret。
+2. 在 Notion 後端資料庫頁右上「⋯ → 連線」加入這個整合。
+3. GitHub 倉庫 Settings → Secrets and variables → Actions 新增 NOTION_TOKEN。
+4. Actions →「Notion 後端同步」→ Run workflow：先選 check 確認連線，再選 seed 把內建資料補進 Notion（只補缺的，不覆蓋），最後選 pull。
+
+程式：tools/notion_sync.py（同步）、tools/export_builtin.js（匯出內建資料與預覽圖）、tools/notion_config.json（資料庫 id）。

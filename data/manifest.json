@@ -1,0 +1,11 @@
+{
+ "source": "builtin",
+ "date": "2026-12-14",
+ "updated": "2026-12-14T18:00:00+08:00",
+ "counts": {
+  "modules": 116,
+  "symbols": 116,
+  "cylinders": 79
+ },
+ "note": "由 index.html 內建資料匯出；第一次從 Notion 同步後會改成 source: notion"
+}
