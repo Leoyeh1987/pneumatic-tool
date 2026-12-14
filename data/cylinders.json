@@ -5,7 +5,7 @@
    "brand": "SMC",
    "type": "標準",
    "example": "CJ2B16-60",
-   "note": "",
+   "note": "桿徑依 SMC 型錄：ø6=3、ø10=4、ø16=5（ISO 表 ø16 是 6，程式已改用 SMC 值）",
    "status": "啟用"
   },
   {
@@ -13,7 +13,7 @@
    "brand": "SMC",
    "type": "標準",
    "example": "CM2B25-100",
-   "note": "",
+   "note": "桿徑依 SMC 型錄：ø20=8、ø25=10、ø32=12、ø40=14（ISO 表 ø40 是 16，程式已改用 SMC 值）",
    "status": "啟用"
   },
   {
@@ -29,7 +29,7 @@
    "brand": "SMC",
    "type": "標準",
    "example": "MBB40-100",
-   "note": "",
+   "note": "桿徑依 SMC 型錄：ø32=12、ø40=16、ø50=20、ø63=20、ø80=25、ø100=30、ø125=32（ISO 表 ø100 是 25，程式已改用 SMC 值）",
    "status": "啟用"
   },
   {
@@ -204,7 +204,7 @@
    "prefix": "CG1W",
    "brand": "SMC",
    "type": "雙出桿",
-   "example": "",
+   "example": "CDG1WFA32-100",
    "note": "",
    "status": "啟用"
   },
@@ -212,7 +212,7 @@
    "prefix": "CQ2W",
    "brand": "SMC",
    "type": "雙出桿",
-   "example": "",
+   "example": "CDQ2WL32-25DZ",
    "note": "",
    "status": "啟用"
   },
@@ -276,8 +276,8 @@
    "prefix": "MBW",
    "brand": "SMC",
    "type": "雙出桿",
-   "example": "",
-   "note": "",
+   "example": "MBWB32-100Z",
+   "note": "SMC 雙出桿型號寫法 MBW＋安裝方式，例 MBWB32-100Z",
    "status": "啟用"
   },
   {
@@ -285,8 +285,8 @@
    "brand": "SMC",
    "type": "雙出桿",
    "example": "",
-   "note": "",
-   "status": "啟用"
+   "note": "SMC 沒有 MBBW 寫法：MB 雙出桿是 MBWB…（例 MBWB32-100Z），已由 MBW 涵蓋，停用",
+   "status": "停用"
   },
   {
    "prefix": "DSBC",
